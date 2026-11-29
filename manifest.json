@@ -1,0 +1,9 @@
+{
+  "name": "Gopal Tiwari Nohar AI",
+  "short_name": "Nohar AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#d4af37",
+  "description": "Gopal Tiwari Nohar AI - Offline-first luxury personal assistant"
+}
