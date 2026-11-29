@@ -4,25 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gopal Tiwari Nohar AI</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0b0c10;
-      --card: #15171e;
-      --text: #f6f3ea;
-      --muted: #b5ae9c;
-      --gold: #d4af37;
-      --border: rgba(212, 175, 55, 0.28);
+      --bg: #f6f2e9;
+      --card: #fffdf8;
+      --text: #1f1b16;
+      --accent: #b8860b;
+      --border: #dfd3bd;
     }
-    body.marble {
-      --bg: #f8f6f0;
-      --card: #ffffff;
-      --text: #18181b;
-      --muted: #57534e;
-      --gold: #b08419;
-      --border: rgba(176, 132, 25, 0.28);
+    body.dark {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #f3efe6;
+      --accent: #eab308;
+      --border: #333333;
     }
-    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
@@ -30,141 +27,173 @@
       color: var(--text);
       padding: 16px;
     }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    .top {
-      display: flex; flex-wrap: wrap; justify-content: space-between;
-      align-items: center; gap: 10px; margin-bottom: 16px;
+    .box {
+      max-width: 520px;
+      margin: 0 auto 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
     }
-    .badge {
-      font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border); color: var(--gold);
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    input, textarea, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 10px;
     }
     button {
-      background: var(--gold); color: #111; border: none;
-      padding: 9px 14px; border-radius: 10px; font-weight: 600; cursor: pointer;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      margin-right: 6px;
+      margin-bottom: 6px;
     }
-    button.ghost {
-      background: transparent; color: var(--text); border: 1px solid var(--border);
+    button.secondary {
+      background: transparent;
+      color: var(--text);
     }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 14px;
-    }
-    input, textarea {
-      width: 100%; background: transparent; color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-top: 6px; margin-bottom: 10px;
-      font-family: inherit;
-    }
-    .reply {
-      white-space: pre-wrap; line-height: 1.5; padding: 12px;
-      border-radius: 10px; background: rgba(212, 175, 55, 0.08);
+    #answer {
+      white-space: pre-wrap;
+      line-height: 1.5;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      min-height: 44px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <h2 style="margin:0;">Gopal Tiwari Nohar AI</h2>
-        <div id="netStatus" class="badge">स्थिति जांच रहे हैं...</div>
-      </div>
-      <button class="ghost" onclick="toggleTheme()">थीम बदलें (Gold / Marble)</button>
-    </div>
+  <div class="box">
+    <h1>Gopal Tiwari Nohar AI</h1>
+    <button class="secondary" onclick="toggleTheme()">थीम बदलें (Gold / Dark)</button>
+  </div>
 
-    <div class="card">
-      <strong>Cloudflare Worker URL (बाद में जोड़ें)</strong>
-      <input id="workerUrl" placeholder="https://your-worker.workers.dev" oninput="saveSettings()" />
-      <label>आपका सवाल / नोट</label>
-      <textarea id="promptInput" rows="3" placeholder="यहाँ लिखें..."></textarea>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button onclick="askAI()">जवाब लाएं</button>
-        <button class="ghost" onclick="saveNote()">ऑफ़लाइन नोट सेव करें</button>
-      </div>
-      <div id="outputBox" class="reply" style="margin-top:12px;">तैयार है।</div>
-    </div>
+  <div class="box">
+    <label>Gemini API Key (सिर्फ़ एक बार डालें)</label>
+    <input type="password" id="apiKeyInput" placeholder="AIza... वाली API Key यहाँ पेस्ट करें" />
+    <button onclick="saveKey()">Key सेव करें</button>
+    <span id="keyStatus" style="font-size:13px;"></span>
+  </div>
 
-    <div class="card">
-      <strong>सेव किए गए ऑफ़लाइन नोट्स</strong>
-      <ul id="notesList" style="padding-left:18px; margin:8px 0 0;"></ul>
-    </div>
+  <div class="box">
+    <label>मॉडल चुनें</label>
+    <select id="modelSelect">
+      <option value="gemini-2.5-flash">Gemini 2.5 Flash (तेज़)</option>
+      <option value="gemini-2.5-pro">Gemini 2.5 Pro (गहरा जवाब)</option>
+    </select>
+
+    <label>आपका सवाल / नोट</label>
+    <textarea id="promptInput" rows="3" placeholder="यहाँ अपना सवाल लिखें..."></textarea>
+    <button onclick="askAI()">जवाब लाएं</button>
+    <button class="secondary" onclick="saveNote()">ऑफ़लाइन नोट सेव करें</button>
+    <div id="answer">तैयार है।</div>
+  </div>
+
+  <div class="box">
+    <label>सेव किए गए ऑफ़लाइन नोट्स</label>
+    <div id="notesList">अभी कोई नोट सेव नहीं है।</div>
   </div>
 
   <script>
-    const out = document.getElementById("outputBox");
-    const urlInput = document.getElementById("workerUrl");
-    const promptInput = document.getElementById("promptInput");
-    const notesList = document.getElementById("notesList");
-    const netStatus = document.getElementById("netStatus");
+    const keyInput = document.getElementById("apiKeyInput");
+    const keyStatus = document.getElementById("keyStatus");
 
-    function updateNet() {
-      netStatus.textContent = navigator.onLine ? "ऑनलाइन" : "ऑफ़लाइन मोड";
+    window.onload = () => {
+      const savedKey = localStorage.getItem("gopal_ai_key");
+      if (savedKey) {
+        keyInput.value = savedKey;
+        keyStatus.textContent = "✅ Key सेव है";
+      }
+      renderNotes();
+    };
+
+    function saveKey() {
+      const val = keyInput.value.trim();
+      if (!val) {
+        alert("पहले API Key पेस्ट करें");
+        return;
+      }
+      localStorage.setItem("gopal_ai_key", val);
+      keyStatus.textContent = "✅ API Key फ़ोन में सेव हो गई है";
     }
-    window.addEventListener("online", updateNet);
-    window.addEventListener("offline", updateNet);
-    updateNet();
 
     function toggleTheme() {
-      document.body.classList.toggle("marble");
-      localStorage.setItem("nohar_theme", document.body.classList.contains("marble") ? "marble" : "gold");
-    }
-
-    function saveSettings() {
-      localStorage.setItem("nohar_worker", urlInput.value.trim());
-    }
-
-    function renderNotes() {
-      const notes = JSON.parse(localStorage.getItem("nohar_notes") || "[]");
-      notesList.innerHTML = notes.length
-        ? notes.map((n) => "<li>" + n.replace(/</g, "&lt;") + "</li>").join("")
-        : "<li>अभी कोई नोट सेव नहीं है।</li>";
-    }
-
-    function saveNote() {
-      const text = promptInput.value.trim();
-      if (!text) return;
-      const notes = JSON.parse(localStorage.getItem("nohar_notes") || "[]");
-      notes.unshift(text);
-      localStorage.setItem("nohar_notes", JSON.stringify(notes.slice(0, 30)));
-      promptInput.value = "";
-      renderNotes();
-      out.textContent = "नोट ऑफ़लाइन सेव हो गया।";
+      document.body.classList.toggle("dark");
     }
 
     async function askAI() {
-      const text = promptInput.value.trim();
-      const endpoint = urlInput.value.trim();
-      if (!text) return;
-      if (!navigator.onLine) {
-        out.textContent = "अभी इंटरनेट बंद है। आप 'ऑफ़लाइन नोट सेव करें' बटन से अपना टेक्स्ट सुरक्षित रख सकते हैं।";
+      const apiKey = localStorage.getItem("gopal_ai_key") || keyInput.value.trim();
+      const prompt = document.getElementById("promptInput").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      const answerBox = document.getElementById("answer");
+
+      if (!apiKey) {
+        answerBox.textContent = "कृपया ऊपर अपनी Gemini API Key डालकर 'Key सेव करें' दबाएं।";
         return;
       }
-      if (!endpoint) {
-        out.textContent = "अभी Worker URL खाली है। पहले Cloudflare Worker URL डालें या ऑफ़लाइन नोट सेव करें।";
+      if (!prompt) {
+        answerBox.textContent = "कृपया पहले कोई सवाल लिखें।";
         return;
       }
-      out.textContent = "जवाब आ रहा है...";
+
+      answerBox.textContent = "जवाब आ रहा है...";
       try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: text })
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }]
+            })
+          }
+        );
         const data = await res.json();
-        out.textContent = data.reply || data.error || "जवाब नहीं मिल सका।";
-      } catch (e) {
-        out.textContent = "कनेक्शन में समस्या आई: " + e.message;
+        if (data.error) {
+          answerBox.textContent = "त्रुटि: " + data.error.message;
+        } else {
+          answerBox.textContent =
+            data.candidates?.[0]?.content?.parts?.[0]?.text || "कोई जवाब नहीं मिला।";
+        }
+      } catch (err) {
+        answerBox.textContent = "नेटवर्क त्रुटि: इंटरनेट जांचें।";
       }
     }
 
-    if (localStorage.getItem("nohar_theme") === "marble") {
-      document.body.classList.add("marble");
+    function saveNote() {
+      const text = document.getElementById("promptInput").value.trim();
+      if (!text) return;
+      const notes = JSON.parse(localStorage.getItem("gopal_notes") || "[]");
+      notes.unshift(text);
+      localStorage.setItem("gopal_notes", JSON.stringify(notes));
+      renderNotes();
     }
-    urlInput.value = localStorage.getItem("nohar_worker") || "";
-    renderNotes();
+
+    function renderNotes() {
+      const notes = JSON.parse(localStorage.getItem("gopal_notes") || "[]");
+      const list = document.getElementById("notesList");
+      if (!notes.length) {
+        list.textContent = "अभी कोई नोट सेव नहीं है।";
+        return;
+      }
+      list.innerHTML = notes.map(n => `<p>• ${n}</p>`).join("");
+    }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      navigator.serviceWorker.register("service-worker.js");
     }
   </script>
 </body>
